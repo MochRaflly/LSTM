@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="main-wrapper">
+        <div class="glass-card result-variant">
+            <div class="result-header">
+                <a href="/" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back</a>
+                <h2>Analysis Complete</h2>
+            </div>
+
+            <div class="result-content-split">
+                <div class="image-section">
+                    <div class="image-frame">
+                        <img src="{{ url_for('uploaded_file', filename=filename) }}" alt="Uploaded Fabric">
+                        <div class="scan-line"></div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <div class="prediction-badge">
+                        <span class="label-title">Detected Fabric:</span>
+                        <h1 class="predicted-class {{ label|lower }}">{{ label }}</h1>
+                    </div>
+
+                    <div class="confidence-meter">
+                        <div class="meter-header">
+                            <span>Confidence Score</span>
+                            <span>{{ confidence }}</span>
+                        </div>
+                        <div class="progress-bg">
+                            <div class="progress-fill" style="width: {{ confidence }}"></div>
+                        </div>
+                    </div>
+
+                    <div class="action-area">
+                        <a href="/" class="retry-btn">
+                            <i class="fa-solid fa-rotate-right"></i> Analyze Another
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

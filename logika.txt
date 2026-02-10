@@ -1,0 +1,80 @@
+========================================================================
+DOKUMENTASI LOGIKA & ALUR DATA SISTEM KLASIFIKASI KAIN (CNN + FLASK)
+========================================================================
+
+1. PENDAHULUAN
+   Sistem ini dirancang untuk mengklasifikasikan jenis kain (Batik, Denim, Polyester) 
+   berdasarkan citra digital menggunakan metode Deep Learning dengan arsitektur 
+   Convolutional Neural Network (CNN) dan teknik Transfer Learning.
+
+2. LOGIKA DATASET & PREPROCESSING
+   A. Struktur Data
+      Data pelatihan disimpan dalam struktur folder hierarkis:
+      dataset_kain/
+      ├── train/
+      │   ├── batik/      (Label 0)
+      │   ├── denim/      (Label 1)
+      │   └── polyester/  (Label 2)
+      
+      *Catatan: Sistem akan membaca urutan folder secara alfabetis dan menyimpannya
+      ke dalam file 'class_indices.json' untuk memastikan konsistensi label.
+
+   B. Preprocessing Citra (Input Pipeline)
+      Setiap gambar yang masuk (baik saat training maupun prediksi) mengalami proses:
+      1. Resize: Diubah ukurannya menjadi 224x224 piksel agar sesuai input MobileNetV2.
+      2. Normalisasi: Nilai piksel (0-255) diubah menjadi rentang (-1 hingga 1) menggunakan 
+         fungsi 'preprocess_input' bawaan MobileNetV2. Ini penting agar distribusi data 
+         sesuai dengan yang dipelajari model saat pre-training di ImageNet.
+
+   C. Data Augmentation (Hanya saat Training)
+      Untuk mengatasi keterbatasan jumlah data, dilakukan manipulasi gambar secara acak:
+      - Rotasi (±40 derajat)
+      - Pergeseran horizontal & vertikal (20%)
+      - Zoom (20%)
+      - Horizontal Flip (Cermin)
+      Logika ini memaksa model belajar mengenali "teksur" kain dari berbagai sudut pandang,
+      bukan menghafal bentuk gambar tertentu.
+
+3. LOGIKA MODEL (TRANSFER LEARNING)
+   Sistem tidak membangun CNN dari nol, melainkan menggunakan metode Transfer Learning:
+
+   A. Base Model (Otak Utama)
+      - Menggunakan: MobileNetV2 (Pre-trained on ImageNet).
+      - Fungsi: Bertugas sebagai "Feature Extractor". Layer-layer konvolusi di sini 
+        sudah pintar mengenali garis, pola, tekstur, dan bentuk kompleks dari jutaan gambar.
+      - Status: Weights (bobot) dibekukan (frozen) agar pengetahuan lamanya tidak rusak.
+
+   B. Custom Head (Kepala Klasifikasi)
+      Bagian ini ditambahkan di atas Base Model untuk spesifik mengenali 3 jenis kain:
+      1. GlobalAveragePooling2D: Merata-ratakan fitur map menjadi vektor 1 dimensi.
+      2. Dense Layer (128 neuron, ReLU): Belajar kombinasi fitur spesifik kain.
+      3. Dropout (0.5): Mematikan 50% neuron secara acak saat training untuk mencegah overfitting (menghafal).
+      4. Output Layer (3 neuron, Softmax): Menghasilkan probabilitas untuk 3 kelas. 
+         Total probabilitas = 1.0 (100%).
+
+4. LOGIKA APLIKASI WEB (FLASK)
+   A. Inisialisasi
+      - Saat aplikasi mulai (app.py dijalankan), sistem memuat model ('model_kain.h5') 
+        dan peta label ('class_indices.json') ke memori RAM sekali saja.
+      
+   B. Alur Prediksi (Endpoint '/')
+      1. User mengupload gambar via form HTML.
+      2. Backend Flask menerima file gambar.
+      3. Validasi ekstensi file (.jpg, .png).
+      4. Gambar disimpan sementara di folder 'uploads/'.
+      5. Gambar diproses (Load -> Resize 224x224 -> Array -> Preprocess Input).
+      6. Model melakukan inferensi (predict) -> Menghasilkan array probabilitas [P_batik, P_denim, P_polyester].
+      7. Sistem mengambil nilai terbesar (argmax) sebagai kelas prediksi.
+      8. Hasil (Label & Nilai Confidence) dikirim kembali ke frontend untuk ditampilkan.
+
+5. DATA TEKNIS
+   - Framework: TensorFlow / Keras
+   - Backend: Flask (Python)
+   - Input Shape: (224, 224, 3) -> RGB Images
+   - Optimizer: Adam (Learning Rate: 0.0001)
+   - Loss Function: Categorical Crossentropy (karena >2 kelas)
+   - Pre-trained Weights: ImageNet
+
+========================================================================
+Dibuat oleh AI Assistant untuk Proyek Klasifikasi Kain
+========================================================================
